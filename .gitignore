@@ -1,0 +1,43 @@
+# SmartFlow — 项目忽略文件
+
+# 环境变量（本地配置，不提交）
+.env
+
+# Node.js
+node_modules/
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# IDE / Editor
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Claude Code 本地状态
+.claude/
+!.claude/rules/
+!.claude/settings.local.json
+
+# SmartFlow 运行时状态（需求画像、任务状态）
+.smartflow/
+
+# 备份
+*-backups/
+
+# 测试产物
+coverage/
+.nyc_output/
+
+# 日志
+*.log
+
+# 临时文件
+tmp/
+temp/
+*.tmp
+*.bak

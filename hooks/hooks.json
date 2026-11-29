@@ -1,0 +1,202 @@
+{
+  "$comment": "SmartFlow — Simplified hook graph. Replace <workflow-root> with the absolute path to this repo before use. The scripts/ directory mirrors ECC's path layout (scripts/hooks/*.js, scripts/lib/*.js).",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "description": "Consolidated Bash preflight: block-no-verify, commit quality, push reminder, tmux, GateGuard destructive command detection",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"<workflow-root>/scripts/hooks/run-with-flags.js\" pre-bash-dispatcher \"<workflow-root>/scripts/hooks/pre-bash-dispatcher.js\"",
+            "timeout": 5
+          }
+        ]
+      },
+      {
+        "matcher": "PowerShell",
+        "description": "GateGuard fact-force for destructive PowerShell commands",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"<workflow-root>/scripts/hooks/run-with-flags.js\" pre:powershell:gateguard-fact-force \"<workflow-root>/scripts/hooks/gateguard-fact-force.js\" standard,strict",
+            "timeout": 5
+          }
+        ]
+      },
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "description": "GateGuard fact-force: block first-touch edits without investigation",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"<workflow-root>/scripts/hooks/run-with-flags.js\" pre:edit-write:gateguard-fact-force \"<workflow-root>/scripts/hooks/gateguard-fact-force.js\" standard,strict",
+            "timeout": 5
+          }
+        ]
+      },
+      {
+        "matcher": "Write|Edit|MultiEdit",
+        "description": "Config protection: block modifications to linter/formatter config files",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"<workflow-root>/scripts/hooks/run-with-flags.js\" pre:config-protection \"<workflow-root>/scripts/hooks/config-protection.js\" standard,strict",
+            "timeout": 5
+          }
+        ]
+      },
+      {
+        "matcher": "Bash|PowerShell|Write|Edit|MultiEdit",
+        "description": "Governance capture: secrets detection, policy violation monitoring",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"<workflow-root>/scripts/hooks/run-with-flags.js\" pre:governance-capture \"<workflow-root>/scripts/hooks/governance-capture.js\" standard,strict",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "^mcp__",
+        "description": "MCP health check before MCP tool calls",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"<workflow-root>/scripts/hooks/run-with-flags.js\" pre:mcp-health-check \"<workflow-root>/scripts/hooks/mcp-health-check.js\" standard,strict"
+          }
+        ]
+      },
+      {
+        "matcher": "Edit|Write",
+        "description": "Suggest compaction when approaching context limits (~50 tool calls)",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"<workflow-root>/scripts/hooks/run-with-flags.js\" pre:edit-write:suggest-compact \"<workflow-root>/scripts/hooks/suggest-compact.js\" standard,strict"
+          }
+        ]
+      },
+      {
+        "matcher": "Write",
+        "description": "Warn about non-standard doc file writes",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"<workflow-root>/scripts/hooks/run-with-flags.js\" pre:write:doc-file-warning \"<workflow-root>/scripts/hooks/hook-input.js\" standard,strict"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": ".*",
+        "description": "Consolidated PostToolUse (sync): quality-gate, governance-capture, session tracking, context monitor",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"<workflow-root>/scripts/hooks/posttooluse-dispatcher.js\" sync",
+            "timeout": 30
+          }
+        ]
+      },
+      {
+        "matcher": ".*",
+        "description": "Consolidated PostToolUse (async): post-bash dispatcher, observe-runner, skill-run-tracker",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"<workflow-root>/scripts/hooks/posttooluse-dispatcher.js\" async",
+            "async": true,
+            "timeout": 45
+          }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "matcher": "^mcp__",
+        "description": "Track MCP call failures for health monitoring",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"<workflow-root>/scripts/hooks/run-with-flags.js\" post:mcp-health-check \"<workflow-root>/scripts/hooks/mcp-health-check.js\" standard,strict"
+          }
+        ]
+      },
+      {
+        "matcher": "Skill",
+        "description": "Track skill failures for health monitoring",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"<workflow-root>/scripts/hooks/run-with-flags.js\" post:skill:track \"<workflow-root>/scripts/hooks/skill-run-tracker.js\" standard,strict"
+          }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "matcher": ".*",
+        "description": "Save state before context compaction",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"<workflow-root>/scripts/hooks/run-with-flags.js\" pre:compact \"<workflow-root>/scripts/hooks/pre-compact.js\" standard,strict"
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "matcher": ".*",
+        "description": "Load previous session context, detect project, inject instincts",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"<workflow-root>/scripts/hooks/session-start-bootstrap.js\"",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "matcher": ".*",
+        "description": "Stop: cost-tracker — record session token spend",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"<workflow-root>/scripts/hooks/lifecycle-hook-bootstrap.js\" stop:cost-tracker scripts/hooks/cost-tracker.js minimal,standard,strict 30",
+            "timeout": 30
+          }
+        ]
+      },
+      {
+        "matcher": ".*",
+        "description": "Stop: session-end — extract and persist session summary",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"<workflow-root>/scripts/hooks/lifecycle-hook-bootstrap.js\" stop:session-end scripts/hooks/session-end.js minimal,standard,strict 30",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "matcher": ".*",
+        "description": "SessionEnd marker for persistence",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"<workflow-root>/scripts/hooks/lifecycle-hook-bootstrap.js\" session:end:marker scripts/hooks/session-end.js minimal,standard,strict 10",
+            "async": true,
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

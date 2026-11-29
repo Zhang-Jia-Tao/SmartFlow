@@ -1,0 +1,285 @@
+{
+  "version": 3,
+  "description": "SmartFlow phase-agent mapping matrix v3. Maps (phase × requirement profile) → optimal agent/skill set. v2 added meta-tool skills: prompt-optimizer, parallel-execution-optimizer, plan-orchestrate, cost-aware-llm-pipeline, token-budget-advisor, continuous-learning-v2, council. v3 adds evidence gates G1–G7: each phase declares the gates it must satisfy, and the catalog/anti-patterns/enforcement live in qualityGates.",
+  "phases": {
+    "0": {
+      "name": "模块识别 (Module Identification)",
+      "gates": ["G1"],
+      "base": { "skills": ["hido-router"] },
+      "smart": {
+        "skills": ["hido-router", "requirement-classifier"]
+      }
+    },
+    "1": {
+      "name": "工程初始化 (Project Init)",
+      "gates": ["G1"],
+      "base": { "inline": ["clone", "codegraph", "UA"] },
+      "smart": {
+        "inline": ["clone", "codegraph", "UA"],
+        "alwaysSkills": ["connection-context:init"],
+        "conditionalSkills": {
+          "java": ["jpa-patterns", "java-coding-standards"],
+          "vue": ["vue-patterns", "vite-patterns"],
+          "react": ["react-patterns", "frontend-patterns"],
+          "python": ["python-patterns", "python-testing"],
+          "go": ["golang-patterns", "golang-testing"],
+          "rust": ["rust-patterns", "rust-testing"],
+          "kotlin": ["kotlin-patterns", "kotlin-testing"],
+          "dotnet": ["dotnet-patterns", "csharp-testing"]
+        }
+      },
+      "conditionalPhaseSkip": {
+        "stack": {
+          "backend-only": [3],
+          "infra": [3]
+        }
+      }
+    },
+    "2": {
+      "name": "需求规范 (Requirements)",
+      "gates": ["G2"],
+      "base": { "commands": ["/opsx:new", "/opsx:continue"], "uaSubagents": 4 },
+      "smart": {
+        "commands": ["/opsx:new", "/opsx:continue"],
+        "uaSubagents": 4,
+        "complexityAgents": {
+          "low": [],
+          "medium": ["code-architect"],
+          "high": ["planner", "architect", "product-lens", "plan-orchestrate"],
+          "critical": ["planner", "architect", "product-lens", "blueprint", "plan-orchestrate", "council"]
+        },
+        "conditionalSkills": {
+          "securitySensitive": ["security-review"],
+          "complexityHigh": ["cost-aware-llm-pipeline"],
+          "complexityCritical": ["cost-aware-llm-pipeline", "council-multi-model"]
+        }
+      }
+    },
+    "3": {
+      "name": "视觉基准 (Visual Baseline)",
+      "base": { "subagents": ["pixso-reader"], "skills": ["ui-prototype"] },
+      "smart": {
+        "subagents": ["pixso-reader"],
+        "skills": ["ui-prototype"],
+        "conditionalSkills": {
+          "frontend": ["design-system", "frontend-a11y"],
+          "mobile": ["dart-flutter-patterns"]
+        }
+      }
+    },
+    "4": {
+      "name": "开发契约 (Dev Contract)",
+      "gates": ["G2"],
+      "base": { "subagents": ["code-researcher"], "inline": ["contract-write"] },
+      "smart": {
+        "subagents": ["code-researcher"],
+        "inline": ["contract-write"],
+        "complexityAgents": {
+          "low": [],
+          "medium": ["code-explorer"],
+          "high": ["code-architect", "architecture-decision-records"],
+          "critical": ["code-architect", "architecture-decision-records"]
+        },
+        "conditionalSkills": {
+          "databaseChanges": ["database-migrations", "postgres-patterns"],
+          "securitySensitive+java": ["springboot-security"]
+        }
+      }
+    },
+    "5": {
+      "name": "人工门禁 (Human Gate)",
+      "base": { "inline": ["AskUserQuestion"] },
+      "smart": {
+        "inline": ["AskUserQuestion"],
+        "conditionalSkills": {
+          "complexityLow": "skip-context-budget",
+          "complexityMedium": ["context-budget"],
+          "complexityHigh": ["context-budget", "token-budget-advisor"],
+          "complexityCritical": ["context-budget", "token-budget-advisor"]
+        }
+      }
+    },
+    "6": {
+      "name": "并行编码 (Parallel Coding)",
+      "gates": ["G3"],
+      "base": { "subagents": ["code-agent×2"], "hooks": "strict" },
+      "smart": {
+        "hooks": "strict",
+        "metaSkills": {
+          "description": "Pre-coding optimization skills that run BEFORE code-agent launches",
+          "always": ["prompt-optimizer"],
+          "complexityMediumPlus": ["parallel-execution-optimizer"]
+        },
+        "languageSkills": {
+          "java+spring-boot": ["springboot-patterns", "springboot-tdd", "springboot-security", "springboot-verification", "jpa-patterns", "java-coding-standards"],
+          "java": ["java-coding-standards", "jpa-patterns"],
+          "typescript+vue": ["vue-patterns", "vite-patterns", "frontend-patterns", "coding-standards"],
+          "typescript+react": ["react-patterns", "react-testing", "react-performance", "frontend-patterns", "coding-standards"],
+          "typescript": ["coding-standards", "tdd-workflow"],
+          "javascript": ["coding-standards", "tdd-workflow"],
+          "python+django": ["django-patterns", "django-tdd", "django-verification", "python-patterns", "python-testing"],
+          "python+fastapi": ["fastapi-patterns", "api-design", "python-patterns", "python-testing"],
+          "python": ["python-patterns", "python-testing"],
+          "go": ["golang-patterns", "golang-testing"],
+          "rust": ["rust-patterns", "rust-testing"],
+          "kotlin": ["kotlin-patterns", "kotlin-testing", "kotlin-coroutines-flows"],
+          "swift": ["swiftui-patterns", "swift-concurrency-6-2"],
+          "flutter": ["dart-flutter-patterns"],
+          "dotnet": ["dotnet-patterns", "csharp-testing"],
+          "cpp": ["cpp-coding-standards", "cpp-testing"],
+          "php+laravel": ["laravel-patterns", "laravel-tdd"],
+          "php": ["coding-standards", "tdd-workflow"]
+        },
+        "buildResolvers": {
+          "java": "java-build-resolver",
+          "typescript+react": "react-build-resolver",
+          "typescript+vue": "build-error-resolver",
+          "python+django": "django-build-resolver",
+          "go": "go-build-resolver",
+          "rust": "rust-build-resolver",
+          "kotlin": "kotlin-build-resolver",
+          "swift": "swift-build-resolver",
+          "cpp": "cpp-build-resolver",
+          "flutter": "dart-build-resolver",
+          "python+pytorch": "pytorch-build-resolver",
+          "default": "build-error-resolver"
+        },
+        "agentCount": {
+          "low": 1,
+          "medium": 1,
+          "high": 2,
+          "critical": 2
+        },
+        "parallelExecutionRules": {
+          "description": "When parallel-execution-optimizer determines the lane matrix for multi-agent coding",
+          "low": "single lane, no parallelization",
+          "medium": "full-stack → 2 lanes (frontend + backend in parallel worktrees), single-stack → 1 lane",
+          "high": "2 lanes minimum; isolate by worktree if write surfaces collide",
+          "critical": "2 lanes minimum; isolate by worktree; council-review between lanes before merge"
+        }
+      }
+    },
+    "7": {
+      "name": "代码审核 (Code Review)",
+      "gates": ["G4", "G5", "G6"],
+      "base": {
+        "skills": ["dev-server", "security-gate", "code-change-report"],
+        "commands": ["/orch-review", "/e2e"],
+        "subagents": ["code-researcher", "design-verifier"]
+      },
+      "smart": {
+        "skills": ["dev-server", "code-change-report"],
+        "commands": ["/orch-review"],
+        "languageReviewers": {
+          "java": "java-reviewer",
+          "typescript": "typescript-reviewer",
+          "javascript": "typescript-reviewer",
+          "python+django": "django-reviewer",
+          "python+fastapi": "fastapi-reviewer",
+          "python": "python-reviewer",
+          "go": "go-reviewer",
+          "rust": "rust-reviewer",
+          "kotlin": "kotlin-reviewer",
+          "swift": "swift-reviewer",
+          "dotnet": "csharp-reviewer",
+          "cpp": "cpp-reviewer",
+          "php": "php-reviewer",
+          "flutter": "flutter-reviewer",
+          "typescript+react": "react-reviewer",
+          "typescript+vue": "vue-reviewer"
+        },
+        "conditionalAdd": {
+          "securitySensitive": ["security-reviewer", "security-scan", "security-gate"],
+          "databaseChanges": ["database-reviewer"],
+          "complexityHigh": ["silent-failure-hunter", "type-design-analyzer"],
+          "complexityCritical": ["silent-failure-hunter", "type-design-analyzer", "performance-optimizer"]
+        },
+        "conditionalSkip": {
+          "stackBackendOnly": ["design-verifier", "/e2e"],
+          "complexityLow": ["code-researcher", "/e2e"]
+        }
+      }
+    },
+    "8": {
+      "name": "提交部署 (Commit & Deploy)",
+      "gates": ["G7"],
+      "base": {
+        "skills": ["commit-deploy"],
+        "commands": ["/opsx:archive"],
+        "hooks": ["governance-capture", "cost-tracker", "memory-vault"]
+      },
+      "smart": {
+        "skills": ["commit-deploy"],
+        "commands": ["/opsx:archive"],
+        "hooks": ["governance-capture", "cost-tracker", "memory-vault"],
+        "alwaysSkills": ["connection-context:summary"],
+        "metaSkills": {
+          "description": "Post-delivery learning: capture patterns, errors, and optimizations from this session",
+          "always": ["continuous-learning-v2"],
+          "scopeChange": "when scope=new-feature or complexity>=high, run instinct-evolve to promote patterns"
+        },
+        "conditionalAdd": {
+          "securitySensitive": ["production-audit"],
+          "databaseChanges": ["database-migrations"],
+          "complexityCritical": ["canary-watch"],
+          "docker": ["docker-patterns", "deployment-patterns"],
+          "kubernetes": ["kubernetes-patterns"]
+        }
+      }
+    }
+  },
+  "qualityGates": {
+    "description": "G1–G7 证据门禁。每个 phase 的 gates 数组声明该阶段必须满足的门禁；Phase 8 由 skills/smart-flow/scripts/verify-run.js 校验，未 PASS 不得宣称完成。详见 skills/smart-flow/references/evidence-gates.md 与 schemas/run-state.schema.json。",
+    "stateFile": ".smartflow/run-state.json",
+    "evidenceDir": ".smartflow/evidence/",
+    "gates": {
+      "G1": { "name": "能力探针", "phases": ["0", "1"], "criteria": "构建/编译/测试/数据库是否可用，用命令实测并记录 exitCode 与兜底方案", "evidence": "G1-capability.txt", "statePath": "capabilities" },
+      "G2": { "name": "契约核对", "phases": ["2", "4"], "criteria": "需求点名的标识符（接口/字段/函数名/枚举/状态码）逐字对照；持久化约束来自真实 schema；DDL/DML 方言匹配", "evidence": "G2-contract.md", "statePath": "contract" },
+      "G3": { "name": "编译", "phases": ["6"], "criteria": "主源码与测试源码均编译通过（exitCode=0）；无构建工具时用 javac/tsc/go build 兜底，不许跳过", "evidence": "G3-build.txt", "statePath": "gates.G3" },
+      "G4": { "name": "运行期冒烟", "phases": ["7"], "criteria": "每个新增/注册的函数、接口、SQL 至少真实调用一次（注册未调用算未实现）", "evidence": "G4-smoke.txt", "statePath": "gates.G4" },
+      "G5": { "name": "断言核对", "phases": ["7"], "criteria": "文档中数量型/极性断言均由命令输出支撑（expected=actual）", "evidence": "G5-claims.txt", "statePath": "claims" },
+      "G6": { "name": "独立评审", "phases": ["7"], "criteria": "独立上下文 subagent 评审；未运行内容标注仅静态检查", "evidence": "G6-review.txt", "statePath": "gates.G6" },
+      "G7": { "name": "交付完整", "phases": ["8"], "criteria": "git status 无未跟踪交付物；DDL/配置随提交；commit message 说明改动", "evidence": "G7-git.txt", "statePath": "gates.G7" }
+    },
+    "antiPatterns": [
+      "用 grep/echo 冒充编译或自检",
+      "未执行的命令却断言其结果",
+      "文档断言早于证据生成",
+      "把契约问题转嫁给前端",
+      "读过其他实现却写未参考",
+      "只注册未调用算已实现",
+      "同一上下文自审算评审"
+    ],
+    "enforcement": {
+      "script": "skills/smart-flow/scripts/verify-run.js",
+      "runAt": "8",
+      "failPolicy": "block-delivery",
+      "usage": "node ~/.claude/skills/smart-flow/scripts/verify-run.js ."
+    }
+  },
+  "modelTierRouting": {
+    "description": "Map requirement complexity+security → preferred model tier for planning agents",
+    "rules": [
+      { "complexity": "low", "securitySensitive": false, "tier": "haiku" },
+      { "complexity": "low", "securitySensitive": true, "tier": "sonnet" },
+      { "complexity": "medium", "securitySensitive": false, "tier": "sonnet" },
+      { "complexity": "medium", "securitySensitive": true, "tier": "sonnet" },
+      { "complexity": "high", "tier": "opus" },
+      { "complexity": "critical", "tier": "opus" }
+    ]
+  },
+  "securityTriggerRegex": "\\b(auth|login|password|passwd|token|secret|credential|api[_-]?key|session|jwt|oauth|cookie|sql|query|exec|eval|crypto|cipher|hash|hmac|sign|fs\\.|readFile|writeFile|fetch|axios|request|subprocess|os\\.system|payment|PII|HIPAA|GDPR|permission|role|rbac|acl|authorize|authenticate)\\b|(审批|权限|角色|鉴权|认证|授权|登录|密码|令牌|密钥|加密|解密|脱敏|越权)",
+  "databaseTriggerKeywords": ["migration", "schema", "table", "column", "index", "database", "ddl", "dml", "entity", "@Entity", "@Table", "表", "字段", "数据表", "建表", "迁移", "索引", "DDL", "DML", "实体"],
+  "scopeKeywords": {
+    "new-feature": ["add", "build", "implement", "create", "support", "新功能", "新增", "开发", "新加"],
+    "bug-fix": ["fix", "broken", "crash", "error", "wrong", "repair", "修复", "bug", "缺陷", "修"],
+    "refactor": ["refactor", "restructure", "clean up", "重整", "重构", "优化结构"],
+    "enhancement": ["improve", "enhance", "update", "optimize", "优化", "改进", "升级", "提升"]
+  },
+  "complexityHeuristics": {
+    "low": "1-2 files, no new dependencies, clear solution path",
+    "medium": "3-5 files, one new module, one design decision",
+    "high": "cross-module, new external dependency, multiple open questions",
+    "critical": "public API surface, security-critical path, large-scale architectural change"
+  }
+}

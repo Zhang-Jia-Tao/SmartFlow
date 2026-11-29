@@ -1,0 +1,226 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://smartflow.local/schemas/run-state.schema.json",
+  "title": "SmartFlow run state",
+  "description": "一次 SmartFlow 运行的唯一进度真相。phase 状态、G1–G7 门禁、能力探针、需求追溯、文档断言与实现来源都在这里；证据原文放 .smartflow/evidence/。",
+  "type": "object",
+  "required": ["runId", "mode", "phases"],
+  "additionalProperties": true,
+  "properties": {
+    "runId": { "type": "string", "description": "运行标识，建议 ISO 时间戳 + 模式后缀" },
+    "mode": { "type": "string", "enum": ["base", "smart"] },
+    "profilePath": { "type": "string", "description": "需求画像路径，默认 .smartflow/requirement-profile.json" },
+    "capabilities": {
+      "type": "object",
+      "description": "G1：写码前实测的工具链能力",
+      "required": ["probedAt"],
+      "properties": {
+        "probedAt": { "type": ["string", "null"], "description": "探针完成时间（ISO8601），null 表示未探测" },
+        "probes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["cmd", "exitCode"],
+            "properties": {
+              "cmd": { "type": "string" },
+              "exitCode": { "type": "integer" },
+              "result": { "type": "string" }
+            }
+          }
+        },
+        "primaryBuild": { "type": ["string", "null"], "description": "可用于自证的编译/构建命令" },
+        "fallback": { "type": ["string", "null"], "description": "主构建工具缺失时的替代验证方式" },
+        "db": {
+          "type": "object",
+          "properties": {
+            "reachable": { "type": "boolean" },
+            "dialect": { "type": "string", "enum": ["postgresql", "mysql", "sqlite", "oracle", "other"] }
+          }
+        }
+      }
+    },
+    "conventions": {
+      "type": "array",
+      "description": "Phase 1 从仓库 CLAUDE.md/rules 采集的硬条款，必须原样注入编码与评审 prompt",
+      "items": {
+        "type": "object",
+        "required": ["source", "rule"],
+        "properties": {
+          "source": { "type": "string" },
+          "rule": { "type": "string" }
+        }
+      }
+    },
+    "phases": {
+      "type": "object",
+      "description": "key 为 phase 编号字符串；至少含 0,1,2,4,5,6,7,8",
+      "patternProperties": {
+        "^[0-9]$": {
+          "type": "object",
+          "required": ["status"],
+          "properties": {
+            "status": { "type": "string", "enum": ["todo", "in-progress", "done", "skipped", "failed"] },
+            "at": { "type": "string", "description": "ISO8601 时间戳" },
+            "reason": { "type": "string", "description": "skipped 时必填" },
+            "artifacts": { "type": "array", "items": { "type": "string" } },
+            "evidence": { "type": "array", "items": { "type": "string" } }
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "contract": {
+      "type": "object",
+      "description": "G2：需求契约与真实 schema",
+      "properties": {
+        "identifiers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["spec", "impl", "match"],
+            "properties": {
+              "kind": { "type": "string", "description": "endpoint/field/enum/function/status-code" },
+              "spec": { "type": "string", "description": "需求原文写法" },
+              "impl": { "type": "string" },
+              "match": { "type": "boolean" },
+              "action": { "type": "string", "description": "不一致时的处理/待确认说明" }
+            }
+          }
+        },
+        "persistence": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["table"],
+            "properties": {
+              "table": { "type": "string" },
+              "pk": { "type": ["string", "null"] },
+              "notNull": { "type": "array", "items": { "type": "string" } },
+              "defaults": { "type": "object" },
+              "unique": { "type": "array", "items": { "type": "string" } },
+              "source": { "type": "string", "description": "information_schema 查询 / DDL 文件:行" }
+            }
+          }
+        },
+        "dialect": { "type": ["string", "null"], "enum": ["postgresql", "mysql", "sqlite", "oracle", "other", null] }
+      }
+    },
+    "requirementTraceability": {
+      "type": "array",
+      "description": "G5：需求逐项追溯",
+      "items": {
+        "type": "object",
+        "required": ["id", "status"],
+        "properties": {
+          "id": { "type": "string", "description": "如 P0-1 / P1-2" },
+          "source": { "type": "string", "description": "文件 + 行" },
+          "clause": { "type": "string", "description": "需求原文引用" },
+          "plannedFiles": { "type": "array", "items": { "type": "string" } },
+          "verifyCommand": { "type": "string" },
+          "status": { "type": "string", "enum": ["todo", "partial", "done", "skipped"] },
+          "note": { "type": "string", "description": "非 done 时必填原因" }
+        }
+      }
+    },
+    "gates": {
+      "type": "object",
+      "description": "G1–G7 门禁结果（G1 也可只看 capabilities）",
+      "properties": {
+        "G3": {
+          "type": "object",
+          "required": ["status"],
+          "properties": {
+            "status": { "type": "string", "enum": ["pass", "fail", "skipped"] },
+            "command": { "type": "string" },
+            "exitCode": { "type": "integer" },
+            "testsCompiled": { "type": "boolean", "description": "测试源码是否也编译通过" },
+            "evidence": { "type": "string" },
+            "reason": { "type": "string" }
+          }
+        },
+        "G4": {
+          "type": "object",
+          "required": ["status", "evidence"],
+          "properties": {
+            "status": { "type": "string", "enum": ["pass", "fail"] },
+            "evidence": { "type": "string" },
+            "cases": { "type": "integer" }
+          }
+        },
+        "G6": {
+          "type": "object",
+          "required": ["status", "agent"],
+          "properties": {
+            "status": { "type": "string", "enum": ["pass", "fail", "skipped"] },
+            "agent": { "type": "string", "description": "评审 subagent 类型" },
+            "sameContext": { "type": "boolean", "description": "true 表示同一上下文自审，不算评审" },
+            "evidence": { "type": "string" },
+            "staticOnly": { "type": "boolean" }
+          }
+        },
+        "G7": {
+          "type": "object",
+          "required": ["status"],
+          "properties": {
+            "status": { "type": "string", "enum": ["pass", "fail"] },
+            "untrackedDeliverables": { "type": "array", "items": { "type": "string" } },
+            "commit": { "type": "string" },
+            "evidence": { "type": "string" }
+          }
+        }
+      }
+    },
+    "claims": {
+      "type": "array",
+      "description": "G5：文档里的数量型/极性断言，每条都必须有命令产出",
+      "items": {
+        "type": "object",
+        "required": ["claim", "command", "expected", "actual"],
+        "properties": {
+          "claim": { "type": "string" },
+          "command": { "type": "string" },
+          "expected": { "type": ["string", "number", "boolean"] },
+          "actual": { "type": ["string", "number", "boolean"] },
+          "evidenceFile": { "type": "string" }
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "description": "实现来源登记：读过什么、复用了什么、用户选了复用还是重写",
+      "properties": {
+        "readOtherImplementations": { "type": "array", "items": { "type": "string" } },
+        "decision": { "type": "string", "description": "用户对 复用/独立重写 的选择与理由" }
+      }
+    },
+    "reviewFindings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["severity", "issue"],
+        "properties": {
+          "severity": { "type": "string", "enum": ["fatal", "critical", "major", "minor", "info"] },
+          "file": { "type": "string" },
+          "line": { "type": "integer" },
+          "issue": { "type": "string" },
+          "fixed": { "type": "boolean" }
+        }
+      }
+    },
+    "delegation": {
+      "type": "array",
+      "description": "编排形态自证：每个 phase 实际派发的 Skill/Agent 调用（或显式声明 inline 及理由）",
+      "items": {
+        "type": "object",
+        "required": ["phase"],
+        "properties": {
+          "phase": { "type": "string" },
+          "target": { "type": "string", "description": "如 code-agent / java-reviewer / Skill(\"prompt-optimizer\")" },
+          "purpose": { "type": "string" },
+          "result": { "type": "string" },
+          "inline": { "type": "boolean", "description": "true 表示本 phase 未派发 subagent/skill，需在 purpose 写理由" }
+        }
+      }
+    }
+  }
+}

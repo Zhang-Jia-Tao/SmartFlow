@@ -1,0 +1,99 @@
+{
+  "$comment": "SmartFlow — Hook metadata sidecar. Matches hooks.json entries.",
+  "entries": {
+    "PreToolUse": [
+      {
+        "id": "pre:bash:dispatcher",
+        "description": "Consolidated Bash preflight: block-no-verify, commit quality, push reminder, tmux, GateGuard destructive command detection",
+        "fingerprint": "sf-prebash-v1"
+      },
+      {
+        "id": "pre:powershell:gateguard-fact-force",
+        "description": "GateGuard for destructive PowerShell commands",
+        "fingerprint": "sf-ps-gateguard-v1"
+      },
+      {
+        "id": "pre:edit-write:gateguard-fact-force",
+        "description": "Block first-touch file edits without investigation",
+        "fingerprint": "sf-gateguard-v1"
+      },
+      {
+        "id": "pre:config-protection",
+        "description": "Block modifications to linter/formatter config files",
+        "fingerprint": "sf-config-prot-v1"
+      },
+      {
+        "id": "pre:governance-capture",
+        "description": "Secrets detection and policy violation monitoring",
+        "fingerprint": "sf-gov-cap-v1"
+      },
+      {
+        "id": "pre:mcp-health-check",
+        "description": "Verify MCP server health before MCP tool calls",
+        "fingerprint": "sf-mcp-hc-v1"
+      },
+      {
+        "id": "pre:edit-write:suggest-compact",
+        "description": "Suggest compaction after ~50 tool calls",
+        "fingerprint": "sf-suggest-v1"
+      },
+      {
+        "id": "pre:write:doc-file-warning",
+        "description": "Warn about non-standard doc file writes",
+        "fingerprint": "sf-doc-warn-v1"
+      }
+    ],
+    "PostToolUse": [
+      {
+        "id": "post:dispatcher:sync",
+        "description": "Consolidated PostToolUse (sync): quality-gate, governance-capture, session tracking, context monitor",
+        "fingerprint": "sf-posttool-sync-v1"
+      },
+      {
+        "id": "post:dispatcher:async",
+        "description": "Consolidated PostToolUse (async): post-bash dispatcher, observe-runner, skill-run-tracker",
+        "fingerprint": "sf-posttool-async-v1"
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "id": "post:mcp-health-check",
+        "description": "Track MCP call failures for health monitoring",
+        "fingerprint": "sf-mcp-fail-v1"
+      },
+      {
+        "id": "post:skill:track",
+        "description": "Track skill failures for health monitoring",
+        "fingerprint": "sf-skill-track-v1"
+      }
+    ],
+    "PreCompact": [
+      {
+        "id": "pre:compact",
+        "description": "Save state before context compaction",
+        "fingerprint": "sf-compact-v1"
+      }
+    ],
+    "SessionStart": [
+      {
+        "id": "session:start",
+        "description": "Load previous session context, detect project, inject instincts",
+        "fingerprint": "sf-session-start-v1"
+      }
+    ],
+    "Stop": [
+      {
+        "id": "stop:lifecycle",
+        "description": "Session end: cost tracking, session summary, desktop notify, format-typecheck, console-log check",
+        "fingerprint": "sf-stop-v1"
+      }
+    ],
+    "SessionEnd": [
+      {
+        "id": "session:end:marker",
+        "description": "Session end marker for persistence",
+        "fingerprint": "sf-session-end-v1"
+      }
+    ]
+  }
+}
