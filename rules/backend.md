@@ -47,10 +47,10 @@
 
 ### 2.1 公用数据类
 
-- 所有业务数据实体必须继承 `com.hikvision.ids.general.bo.base.BaseBo`，确保日志按 json 格式打印。
-- 分页查询用 `com.hikvision.ids.general.bo.base.PageSearchBo`；分页查询涉及自定义参数的则继承 `PageSearchBo`。
-- 接口返回用 `com.hikvision.ids.general.bo.base.ResponseBo<XxxBo>`，数据放 `data`。
-- 分页数据用 `HidoPage<XxxBo>`。
+- 所有业务数据实体必须继承 `BaseBo`，确保日志按 json 格式打印。
+- 分页查询用 `PageSearchBo`；分页查询涉及自定义参数的则继承 `PageSearchBo`。
+- 接口返回用 `ResponseBo<XxxBo>`，数据放 `data`。
+- 分页数据用 `PageResult<XxxBo>`。
 
 ### 2.2 职责边界
 
@@ -64,7 +64,7 @@ Controller 出入参一律用 `Bo`，**禁止直接返回数据库实体**。
 
 ### 3.1 统一返回类型
 
-统一返回 `com.hikvision.ids.general.bo.base.ResponseBo<XxxBo>`（带泛型，字段 `code`/`msg`/`data`）。
+统一返回 `ResponseBo<XxxBo>`（带泛型，字段 `code`/`msg`/`data`）。
 
 ### 3.2 成功/失败码
 
@@ -73,7 +73,7 @@ Controller 出入参一律用 `Bo`，**禁止直接返回数据库实体**。
 
 ### 3.3 业务异常
 
-统一用 `com.hikvision.ids.general.common.HiDOException`，错误码用 `ErrorCode` 枚举集中管理、分段规划。
+统一用 `BusinessException`，错误码用 `ErrorCode` 枚举集中管理、分段规划。
 
 ### 3.4 抛出方式
 

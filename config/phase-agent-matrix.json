@@ -5,9 +5,9 @@
     "0": {
       "name": "模块识别 (Module Identification)",
       "gates": ["G1"],
-      "base": { "skills": ["hido-router"] },
+      "base": { "skills": [] },
       "smart": {
-        "skills": ["hido-router", "requirement-classifier"]
+        "skills": ["requirement-classifier"]
       }
     },
     "1": {

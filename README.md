@@ -27,7 +27,7 @@ SmartFlow 是一个双模式的全栈交付编排器，并原生打包 ECC 的�
 │
 ├─ 基础模式（Base Mode）── 固定 9 Phase、写死 agent/skill
 │   │
-│   ├─ Phase 0: 模块识别（hido-router）
+│   ├─ Phase 0: 模块识别（内联：本地匹配 → 用户确认）
 │   ├─ Phase 1: 工程初始化（clone + codegraph + UA）
 │   ├─ Phase 2: 需求规范化（OpenSpec + UA）
 │   ├─ Phase 3: 视觉基准（Pixso / 截图 / 原型）
@@ -39,7 +39,7 @@ SmartFlow 是一个双模式的全栈交付编排器，并原生打包 ECC 的�
 │
 └─ 智能模式（Smart Mode）── 决策引擎自适应
     │
-    ├─ Phase 0: hido-router + requirement-classifier → 产出 RequirementProfile
+    ├─ Phase 0: 模块识别 + requirement-classifier → 产出 RequirementProfile
     │
     ├─ Phase 1-8: 每个 Phase 开始前：
     │   1. 读 .smartflow/requirement-profile.json
@@ -132,11 +132,9 @@ SmartFlow/
 ├── skills/                           # 技能库（62 个）
 │   ├── smart-flow/                   # ★ 主编排器（双模式入口）
 │   ├── requirement-classifier/       # ★ 需求分类器（智能模式专用）
-│   ├── hido-router/                  # Phase 0 模块识别
 │   ├── ui-prototype/                 # Phase 3 视觉基准
 │   ├── commit-deploy/                # Phase 8 提交部署
 │   ├── dev-server/                   # Phase 7 dev server
-│   ├── hui-vue2-guide/               # Phase 6 HUI 组件规范
 │   ├── code-change-report/           # 变更报告
 │   ├── [ECC 编码技能]                # jpa-patterns, java-coding-standards, vue-patterns...
 │   ├── [语言技能]                    # python-patterns, golang-patterns, rust-patterns, kotlin-*...

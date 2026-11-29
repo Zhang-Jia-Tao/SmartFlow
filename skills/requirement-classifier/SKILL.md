@@ -1,6 +1,6 @@
 ---
 name: requirement-classifier
-description: Analyze user requirements and project state to produce a RequirementProfile that drives the SmartFlow decision engine. Classifies scope, stack, languages, complexity, security sensitivity, and database changes. Runs automatically in smart mode after hido-router identifies modules.
+description: Analyze user requirements and project state to produce a RequirementProfile that drives the SmartFlow decision engine. Classifies scope, stack, languages, complexity, security sensitivity, and database changes. Runs automatically in smart mode after module identification.
 ---
 
 # Requirement Classifier
@@ -52,7 +52,7 @@ description: Analyze user requirements and project state to produce a Requiremen
 
 ### 2. 技术栈检测（Stack & Languages）
 
-读取 `config/project-stack-mappings.json`，扫描 hido-router 返回的仓库路径下的工程文件：
+读取 `config/project-stack-mappings.json`，扫描模块识别返回的仓库路径下的工程文件：
 
 - `pom.xml` 含 `spring-boot` → java + spring-boot
 - `pom.xml` 不含 spring-boot → java

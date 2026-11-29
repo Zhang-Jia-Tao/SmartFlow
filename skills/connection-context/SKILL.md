@@ -365,7 +365,7 @@ Phase 8 中 `/opsx:archive` 完成后调用。传入参数：
 
 | Phase | 状态 | 执行时段 | 关键调用 | 预估占比 |
 |-------|------|---------|---------|---------|
-| 0 | done/skip | <T0-T1> | hido-router, requirement-classifier | ~5% |
+| 0 | done/skip | <T0-T1> | 模块识别, requirement-classifier | ~5% |
 | 1 | done/skip | <T1-T2> | clone, codegraph, UA, language skills | ~5% |
 | 2 | done/skip | <T2-T3> | /opsx, planner/architect | ~15% |
 | 3 | done/skip | <T3-T4> | pixso-reader / ui-prototype | ~5% |

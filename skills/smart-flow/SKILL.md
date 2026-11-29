@@ -101,7 +101,7 @@ codegraph 提供结构性事实（调用关系、影响面、符号位置），U
 ---
 
 ### Phase 0: 模块识别
-**目标**：从需求描述定位到前后端仓库。**调用**：`Skill("hido-router")`（三层漏斗：本地匹配 → GitLab 搜索 → 用户确认）。用户带仓库名则直接确认。**产出**：业务模块名、仓库地址和本地路径。
+**目标**：从需求描述定位到前后端仓库。**调用**（内联）：三层漏斗——本地匹配 → 托管平台搜索 → 用户确认；用户带仓库名则直接确认。**产出**：业务模块名、仓库地址和本地路径。
 
 ### Phase 1: 工程初始化
 **目标**：建好信息供给的地基——codegraph 和 UA 索引。**调用**（内联）：clone/pull 仓库 → 涉及 2+ 工程时生成 workspace + `.vscode/settings.json` → codegraph init（必须建好才往下走）→ /understand 后台跑（不卡流程）。只跑不存在的索引。→ 末尾调用 `Skill("connection-context")`（action=init）初始化 `doc/<branch>/` 目录骨架和 `connection.json` 模板。**产出**：本地最新代码、codegraph 索引就绪、`doc/<branch>/` 连接上下文就绪。
@@ -172,7 +172,7 @@ codegraph 提供结构性事实（调用关系、影响面、符号位置），U
 
 | 触发条件 | 修复 | 兜底 |
 |---|---|---|
-| Phase 0 hido-router 失败 | 三层漏斗逐层扩大 | 暂停问用户 |
+| Phase 0 模块识别失败 | 三层漏斗逐层扩大 | 暂停问用户 |
 | context 丢失 | 重读 tasks.md | 从已有产物推断进度 |
 | code-agent 失败 | 判断完成度，回 Phase 6 重跑 | 连续 2 次 → 问用户 |
 | /orch-review 不可用 | 回落 `/code-review` | 人工审 |
@@ -187,7 +187,7 @@ codegraph 提供结构性事实（调用关系、影响面、符号位置），U
 ## 智能模式流程概览
 
 ```
-Phase 0: Skill("hido-router") + Skill("requirement-classifier")  ← 产出 RequirementProfile
+Phase 0: 模块识别（内联） + Skill("requirement-classifier")  ← 产出 RequirementProfile
     │
     ▼
 Phase 1-8: 每个 Phase 开始前：
@@ -221,7 +221,7 @@ Phase 1-8: 每个 Phase 开始前：
 **目标**：定位仓库 + 产出需求画像。
 
 **调用**：
-1. `Skill("hido-router")` — 定位前后端仓库（同基础模式）
+1. 内联模块识别 — 定位前后端仓库（同基础模式）
 2. ✅ `Skill("requirement-classifier")` — 分析需求文本 + 检测工程文件 → 产出 `.smartflow/requirement-profile.json`
 
 3. 🔴 **G1 能力探针（写码前唯一机会，必做）**——结果写进 `run-state.capabilities` + `evidence/G1-capability.txt`：
@@ -570,7 +570,7 @@ Phase 1-8: 每个 Phase 开始前：
 需求画像：scope=bug-fix, stack=backend-only, languages=[java], frameworks=[spring-boot],
           complexity=low, securitySensitive=false, databaseChanges=false
 
-Phase 0: hido-router + requirement-classifier
+Phase 0: 模块识别 + requirement-classifier
 Phase 1: clone+codegraph+UA + jpa-patterns, java-coding-standards + connection-context(init)  ← 按语言加载
 Phase 2: /opsx + no extra agents                                       ← low 复杂度跳过
 Phase 3: SKIP (backend-only)                                           ← 栈适配
@@ -590,7 +590,7 @@ Phase 8: commit-deploy + /opsx:archive + connection-context(summary) + hooks
           frameworks=[spring-boot,vue3], complexity=high,
           securitySensitive=true, databaseChanges=true, modelTier=opus
 
-Phase 0: hido-router + requirement-classifier
+Phase 0: 模块识别 + requirement-classifier
 Phase 1: clone+codegraph+UA + jpa-patterns, java-coding-standards, vue-patterns, vite-patterns + connection-context(init)
 Phase 2: /opsx + planner(opus) + architect(opus) + product-lens + security-review
 Phase 3: ui-prototype + design-system + frontend-a11y

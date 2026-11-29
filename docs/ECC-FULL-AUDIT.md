@@ -43,7 +43,7 @@
 
 | 类别 | 已有内容 | 来源 |
 |------|---------|------|
-| Skills | smart-flow, hido-router, ui-prototype, commit-deploy, dev-server, hui-vue2-guide, code-change-report, security-gate (8 个) | SmartFlow + ECC |
+| Skills | smart-flow, ui-prototype, commit-deploy, dev-server, code-change-report, security-gate (6 个) | SmartFlow + ECC |
 | Agents | code-agent, code-researcher, design-verifier, pixso-reader, ecc-agents.md (5 个) | SmartFlow + ECC |
 | Rules | common/, frontend.md, backend.md, README.md | SmartFlow + ECC |
 | Hooks | hooks.json, 38 个 hook 脚本, 21 个 lib 模块 | ECC (选择性) |
@@ -121,7 +121,7 @@
 
 | 规则集 | 用途 | 默认启用 |
 |--------|------|---------|
-| `rules/vue/` | Vue 3 规范 (smart-flow 前端用 HUI + Vue) | ✅ Full 模式 |
+| `rules/vue/` | Vue 3 规范 (smart-flow 前端 Vue) | ✅ Full 模式 |
 | `rules/java/` | Java 规范 (smart-flow 后端用 Spring) | ✅ Full 模式 |
 | `rules/typescript/` | TypeScript 规范 | ✅ Full 模式 |
 | `rules/web/` | Web 前端通用规范 | ✅ Full 模式 |
@@ -206,7 +206,7 @@
 | `security-scan` | 密钥泄漏 / 注入扫描 |
 | `gateguard` | 首次写文件护栏 |
 
-**C. Spring/Java 后端类** (HiDO 相关，推荐加入):
+**C. Spring/Java 后端类** (推荐加入):
 | Skill | 用途 |
 |-------|------|
 | `springboot-patterns` | Spring Boot 模式 |
@@ -216,7 +216,7 @@
 | `jpa-patterns` | JPA/Hibernate 模式 |
 | `java-coding-standards` | Java 编码规范 |
 
-**D. Vue 前端类** (HiDO 相关，推荐加入):
+**D. Vue 前端类** (推荐加入):
 | Skill | 用途 |
 |-------|------|
 | `vue-patterns` | Vue 3 Composition API 模式 |

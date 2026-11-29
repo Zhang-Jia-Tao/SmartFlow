@@ -22,7 +22,7 @@
 
 | Phase | 承担方 | 说明 |
 |-------|--------|------|
-| 0 模块识别 | `Skill("hido-router")` | 三层漏斗定位仓库 |
+| 0 模块识别 | 内联（本地匹配 → 托管平台搜索 → 用户确认） | 定位仓库 |
 | 1 工程初始化 | 内联（clone + codegraph + UA） | 信息地基 |
 | 2 需求规范化 | `/opsx:new` + `/opsx:continue` ×4 + UA | proposal → specs → design → tasks |
 | 3 视觉基准 | pixso-reader / ui-prototype / 浏览器 MCP | 视觉基准 |
@@ -59,8 +59,8 @@
 
 | 类别 | 技能 |
 |------|------|
-| **编排器** | smart-flow（双模式入口）, requirement-classifier（需求分类）, hido-router（模块识别） |
-| **交付流** | ui-prototype, commit-deploy, dev-server, hui-vue2-guide, code-change-report |
+| **编排器** | smart-flow（双模式入口）, requirement-classifier（需求分类） |
+| **交付流** | ui-prototype, commit-deploy, dev-server, code-change-report |
 | **Java/Spring Boot** | springboot-patterns, springboot-tdd, springboot-security, springboot-verification, jpa-patterns, java-coding-standards |
 | **Vue/React** | vue-patterns, vite-patterns, frontend-patterns, coding-standards, react-patterns, react-testing, react-performance |
 | **Python** | python-patterns, python-testing, django-patterns, django-tdd, django-security, django-verification, fastapi-patterns |

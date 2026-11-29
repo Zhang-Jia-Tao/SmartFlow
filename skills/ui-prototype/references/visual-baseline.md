@@ -1,14 +1,14 @@
-# HiDO 平台视觉基准
+# 平台视觉基准
 
-ui-prototype 生成 HTML 原型时必须对齐以下 token。从 `http://hido.hikvision.com.cn` 实测提取 + `hui-vue2-guide` 补充 + Pixso 最新设计稿校准。**Pixso 设计稿 > 平台实测 > HUI 通用**；冲突时用 Pixso 设计稿的。
+ui-prototype 生成 HTML 原型时必须对齐以下 token。从目标平台实测提取 + Pixso 最新设计稿校准。**Pixso 设计稿 > 平台实测 > 通用规范**；冲突时用 Pixso 设计稿的。
 
 > 2026-09-11 从 Pixso「开源中间件处理」页面的真实功能页面设计稿校准，标注了若干与之前实测的差异。
 
-## 真实门户框架（实测 hido.hikvision.com.cn 2026-09-24）
+## 真实门户框架（实测 2026-09-24）
 
 > 🔴 挂现有平台的原型**必须先实测真实框架做底座**，本节省去反复实测。做原型前仍建议再抓一次 computed style 复核（页面可能已改版）。
 
-挂到 HiDO 现有菜单/分组/页签的页面（如「工具与服务」下新增「资源模型」分组）承接以下框架：
+挂到现有平台菜单/分组/页签的页面（如「工具与服务」下新增「资源模型」分组）承接以下框架：
 
 ### 三层结构
 
@@ -53,20 +53,20 @@ ui-prototype 生成 HTML 原型时必须对齐以下 token。从 `http://hido.hi
 
 ```css
 /* === 主色 === */
---hido-primary:        #1f3ab1;  /* 深蓝：侧边菜单背景、主按钮、选中态 */
---hido-primary-light:  #6493ff;  /* 主色浅变，边框/分割 */
---hido-link-blue:      #176CFF;  /* 链接按钮、面包屑链接、子菜单选中指示条（Pixso 实测，非 #1f3ab1）*/
---hido-grey:           #494d50;  /* 次要文字、图标 */
---hido-content-bg:     #f7f8ff;  /* 业务页内容区背景（极浅蓝灰），卡片浮在其上 */
---hido-form-bg:        #fafafa;  /* 表单区背景 */
+--brand-primary:        #1f3ab1;  /* 深蓝：侧边菜单背景、主按钮、选中态 */
+--brand-primary-light:  #6493ff;  /* 主色浅变，边框/分割 */
+--brand-link-blue:      #176CFF;  /* 链接按钮、面包屑链接、子菜单选中指示条（Pixso 实测，非 #1f3ab1）*/
+--brand-grey:           #494d50;  /* 次要文字、图标 */
+--brand-content-bg:     #f7f8ff;  /* 业务页内容区背景（极浅蓝灰），卡片浮在其上 */
+--brand-form-bg:        #fafafa;  /* 表单区背景 */
 
-/* === 功能色（HUI 通用，平台未覆盖）=== */
---hui-red:    #E72528;  /* 品牌红，Logo/强调 */
---hui-danger: #FA3239;  /* 紧急/危险/错误 */
---hui-warning:#FF952C;  /* 警告 */
---hui-remind: #FFCC00;  /* 提醒（提示条用此色系）*/
---hui-success:#02BF0F;  /* 成功 */
---hui-info:   #2196F3;  /* 信息 */
+/* === 功能色（通用，平台未覆盖）=== */
+--ui-red:    #E72528;  /* 品牌红，Logo/强调 */
+--ui-danger: #FA3239;  /* 紧急/危险/错误 */
+--ui-warning:#FF952C;  /* 警告 */
+--ui-remind: #FFCC00;  /* 提醒（提示条用此色系）*/
+--ui-success:#02BF0F;  /* 成功 */
+--ui-info:   #2196F3;  /* 信息 */
 
 /* === 中性色 === */
 --text-title:    rgba(0,0,0,0.90);  /* 标题（Pixso: #000000E5 ≈ 0.898）*/
@@ -150,7 +150,7 @@ font-family: 'Microsoft YaHei UI', 'Microsoft YaHei', Arial, sans-serif;
 | 数据行字色 | `rgba(0,0,0,0.9)`（标题列）/ `rgba(0,0,0,0.7)`（正文） |
 | 操作列 | 右固定，宽度按按钮数算（1 个 80px，每多 1 个 +72px），链接按钮样式 |
 | 空数据 | 居中显示"暂无数据"图标+文字，字色 `rgba(0,0,0,0.4)`，padding `40px 0` |
-| 边框 | 外框 `1px solid #ebeef5`，无竖线（HUI 风格只有横线） |
+| 边框 | 外框 `1px solid #ebeef5`，无竖线（只保留横线） |
 
 ### 查询/筛选区
 
@@ -194,7 +194,7 @@ font-family: 'Microsoft YaHei UI', 'Microsoft YaHei', Arial, sans-serif;
 
 > "边界"指极端数据量（如表格只有 1 行、分页只有 1 页），列表页可选覆盖。空态（无数据）时分页隐藏，只显示"暂无数据"。
 
-> 完整组件 API 查 `hui-vue2-guide` skill。HTML 原型用 div + class 模拟 HUI 组件外观，不引入 hui 库。
+> HTML 原型用 div + class 模拟组件外观，不引入组件库。
 
 ## 布局模式（实测两种，按页面类型选择）
 
@@ -210,7 +210,7 @@ font-family: 'Microsoft YaHei UI', 'Microsoft YaHei', Arial, sans-serif;
 │  moduleTitle（模块标题，如"软件开发"）        │
 │  ┌──────┐ ┌──────┐ ┌──────┐ ┌──────┐       │
 │  │ 卡片  │ │ 卡片  │ │ 卡片  │ │ 卡片  │       │  ← 卡片网格入口
-│  │ 组件  │ │ 慧拼  │ │ 移动  │ │ 物联  │       │
+│  │ 组件  │ │ 门户  │ │ 移动  │ │ 物联  │       │
 │  └──────┘ └──────┘ └──────┘ └──────┘       │
 │  moduleTitle（"工具与服务"）...              │
 └─────────────────────────────────────────────┘
@@ -259,7 +259,7 @@ font-family: 'Microsoft YaHei UI', 'Microsoft YaHei', Arial, sans-serif;
 | 门户首页 / 模块入口 | A | 顶栏 `#1f3ab1`（首页透明叠 banner），banner + 卡片网格 |
 | 业务列表页 | B | 顶栏白底 + 两层侧边菜单(103px图标+240px菜单) + 右内容 `#f7f8ff`，面包屑→查询→提示→表格 |
 | 详情页 / 表单页 | B 右侧 | 面包屑 + 内容标题(18px) + 卡片，背景 `#f7f8ff` |
-| 弹窗 / 对话框 | HUI `el-dialog` | 遮罩 `rgba(0,0,0,0.5)`，白底圆角 2px，标题栏 56px，宽度档 small/medium/large，footer 右对齐（见上方弹窗规范） |
+| 弹窗 / 对话框 | `el-dialog` | 遮罩 `rgba(0,0,0,0.5)`，白底圆角 2px，标题栏 56px，宽度档 small/medium/large，footer 右对齐（见上方弹窗规范） |
 | 抽屉 Drawer | 侧滑面板 | 白底，宽 460px，title(40px)+content+foot（Pixso 实测） |
 
 > 先判断页面类型，套对应布局，不要所有页面都用同一种。
